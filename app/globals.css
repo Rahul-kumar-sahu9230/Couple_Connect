@@ -1,26 +1,166 @@
-@import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* RESET */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html, body {
+  background: #0b0b0f;
+  color: white;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont;
+  height: 100%;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* LAYOUT */
+.app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* VIDEO AREA */
+.video-area {
+  flex: 1;
+  position: relative;
+  display: flex;
+  background: #000;
+}
+
+/* MAIN VIDEO (70%) */
+.main-video {
+  flex: 7;
+}
+
+.main-video video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* PIP VIDEO (30%) */
+.pip-video {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  width: 30%;
+  max-width: 220px;
+  aspect-ratio: 9 / 16;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid #2a2a2f;
+  cursor: pointer;
+  background: black;
+}
+
+.pip-video video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* CONTROLS */
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(15,15,20,0.8);
+  backdrop-filter: blur(10px);
+}
+
+button {
+  background: #1f1f2b;
+  border: none;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+button:hover {
+  background: #2d2d40;
+}
+
+/* CHAT PANEL */
+.chat {
+  position: fixed;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 300px;
+  background: #111;
+  border-left: 1px solid #222;
+  transform: translateX(100%);
+  transition: transform 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat.open {
+  transform: translateX(0);
+}
+
+.chat-messages {
+  flex: 1;
+  padding: 12px;
+  overflow-y: auto;
+  font-family: monospace;
+}
+
+.chat-input {
+  display: flex;
+  padding: 10px;
+  border-top: 1px solid #222;
+}
+
+.chat-input input {
+  flex: 1;
+  background: #000;
+  color: white;
+  border: none;
+  padding: 8px;
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+  .pip-video {
+    width: 40%;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  .chat {
+    width: 100%;
+  }
+  .video-area {
+    flex-direction: column;
+  }
+  .main-video {
+    flex: none;
+    width: 100vw;
+    height: 40vh;
+  }
+  .main-video video {
+    width: 100vw;
+    height: 40vh;
+    object-fit: cover;
+  }
+  .pip-video {
+    position: static;
+    width: 80vw;
+    max-width: none;
+    margin: 0 auto 16px auto;
+    aspect-ratio: 9 / 16;
+    bottom: unset;
+    right: unset;
+    border-radius: 10px;
+  }
+  .controls {
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+  }
+  .chat-messages {
+    font-size: 15px;
+  }
 }
