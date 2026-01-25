@@ -31,16 +31,28 @@ export default function Home() {
   /* Generate a new pairing code */
   const generateNewCode = async () => {
     setLoading(true);
+    setError("");
     try {
       const res = await fetch("/api/generate-code");
       const data = await res.json();
-      setMyCode(data.code);
-      setCode(data.code);
-      setMode("create");
+      const generatedCode = data.code;
+
+      // Join the room with the generated code
+      socket.emit("join-room", generatedCode, (res: any) => {
+        setLoading(false);
+        if (res.ok) {
+          setMyCode(res.roomCode);
+          setCode(res.roomCode);
+          setMode("create");
+          // User has joined, but waiting for partner
+          setPaired(false);
+        } else {
+          setError(res.message || "Failed to create room");
+        }
+      });
     } catch (err) {
-      setError("Failed to generate code");
-    } finally {
       setLoading(false);
+      setError("Failed to generate code");
     }
   };
 
@@ -117,7 +129,7 @@ export default function Home() {
     socket.on("ice", async (candidate) => {
       try {
         await pc.addIceCandidate(candidate);
-      } catch {}
+      } catch { }
     });
 
     socket.on("chat", (message) => {
@@ -246,13 +258,13 @@ export default function Home() {
             <>
               <h1>👥 CoupleConnect</h1>
               <p style={{ color: "#666", marginBottom: "30px" }}>Connect with your partner using a unique code</p>
-              
-              <button 
+
+              <button
                 onClick={generateNewCode}
                 disabled={loading}
-                style={{ 
-                  padding: "12px 24px", 
-                  fontSize: "16px", 
+                style={{
+                  padding: "12px 24px",
+                  fontSize: "16px",
                   marginBottom: "15px",
                   width: "100%",
                   backgroundColor: "#4CAF50",
@@ -264,13 +276,13 @@ export default function Home() {
               >
                 {loading ? "Generating..." : "✨ Create New Code"}
               </button>
-              
+
               <p style={{ color: "#999", margin: "20px 0" }}>OR</p>
-              
-              <button 
+
+              <button
                 onClick={() => setMode("join")}
-                style={{ 
-                  padding: "12px 24px", 
+                style={{
+                  padding: "12px 24px",
                   fontSize: "16px",
                   width: "100%",
                   backgroundColor: "#2196F3",
@@ -289,7 +301,7 @@ export default function Home() {
             <>
               <h2>Your Pairing Code</h2>
               <p style={{ color: "#666", marginBottom: "20px" }}>Share this code with your partner</p>
-              
+
               <div style={{
                 backgroundColor: "#f5f5f5",
                 padding: "20px",
@@ -303,10 +315,10 @@ export default function Home() {
                 <p style={{ color: "#999", marginTop: "10px", fontSize: "12px" }}>Waiting for partner...</p>
               </div>
 
-              <button 
+              <button
                 onClick={() => copyToClipboard(myCode)}
-                style={{ 
-                  padding: "10px 20px", 
+                style={{
+                  padding: "10px 20px",
                   fontSize: "14px",
                   width: "100%",
                   backgroundColor: "#FF9800",
@@ -320,10 +332,10 @@ export default function Home() {
                 📋 Copy Code
               </button>
 
-              <button 
+              <button
                 onClick={() => { setMode("select"); setMyCode(""); setCode(""); }}
-                style={{ 
-                  padding: "10px 20px", 
+                style={{
+                  padding: "10px 20px",
                   fontSize: "14px",
                   width: "100%",
                   backgroundColor: "#999",
@@ -346,8 +358,8 @@ export default function Home() {
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
                 placeholder="XXXXXX"
                 maxLength={6}
-                style={{ 
-                  padding: "12px", 
+                style={{
+                  padding: "12px",
                   fontSize: "18px",
                   width: "100%",
                   letterSpacing: "2px",
@@ -359,11 +371,11 @@ export default function Home() {
                   fontFamily: "monospace"
                 }}
               />
-              <button 
+              <button
                 onClick={joinWithCode}
                 disabled={loading || !code.trim()}
-                style={{ 
-                  padding: "12px 24px", 
+                style={{
+                  padding: "12px 24px",
                   fontSize: "16px",
                   width: "100%",
                   backgroundColor: "#2196F3",
@@ -377,10 +389,10 @@ export default function Home() {
               >
                 {loading ? "Joining..." : "Join"}
               </button>
-              <button 
+              <button
                 onClick={() => { setMode("select"); setCode(""); setError(""); }}
-                style={{ 
-                  padding: "12px 24px", 
+                style={{
+                  padding: "12px 24px",
                   fontSize: "16px",
                   width: "100%",
                   backgroundColor: "#999",
